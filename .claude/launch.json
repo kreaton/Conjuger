@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "Conjuger",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": ["run", "--project", "src/Conjuger", "--launch-profile", "http", "--no-launch-browser"],
+      "port": 5043
+    }
+  ]
+}

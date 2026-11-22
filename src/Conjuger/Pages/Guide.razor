@@ -1,0 +1,388 @@
+@page "/guide"
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+@implements IDisposable
+
+<PageTitle>French tenses explained · Conjuger</PageTitle>
+
+<article class="guide">
+    <header class="guide-head">
+        <h1>French tenses explained</h1>
+        <p class="lede">
+            What each mood and tense is for, how the regular forms are built, and a few examples.
+            Every table on a verb page links here.
+        </p>
+        <nav class="toc" aria-label="Contents">
+            <a href="guide#basics">The basics</a>
+            @foreach (var mood in Moods)
+            {
+                <a href="guide#@mood.Id">@mood.Name</a>
+            }
+            <a href="guide#formes-impersonnelles">Infinitive and participles</a>
+            <a href="guide#pronominaux">Reflexive verbs</a>
+        </nav>
+    </header>
+
+    <section id="basics" class="guide-section">
+        <h2>The basics</h2>
+        <dl class="facts">
+            <dt>Three groups</dt>
+            <dd>
+                The <strong>1st group</strong> is the verbs in <em lang="fr">-er</em> (<em lang="fr">parler</em>): nine out of ten
+                verbs, and all new ones (<em lang="fr">googler, liker</em>). Only <em lang="fr">aller</em> is irregular. The
+                <strong>2nd group</strong> is the <em lang="fr">-ir</em> verbs that add <em lang="fr">-iss-</em> in the plural
+                (<em lang="fr">finir → nous finissons</em>). The <strong>3rd group</strong> is everything else: <em lang="fr">-re</em>
+                verbs (<em lang="fr">vendre, prendre</em>), <em lang="fr">-oir</em> verbs (<em lang="fr">voir, pouvoir</em>) and the
+                other <em lang="fr">-ir</em> verbs (<em lang="fr">partir, venir</em>). Most of the verbs you use every day are in it.
+            </dd>
+
+            <dt>Six persons</dt>
+            <dd>
+                <em lang="fr">je</em> (I), <em lang="fr">tu</em> (you), <em lang="fr">il/elle/on</em> (he/she, and <em lang="fr">on</em>
+                for "one", "people" or, in speech, "we"), <em lang="fr">nous</em> (we), <em lang="fr">vous</em> (you, plural or
+                formal) and <em lang="fr">ils/elles</em> (they). Unlike Italian or Spanish, French always says the pronoun, because
+                many forms sound the same: <em lang="fr">parle, parles, parlent</em> are all pronounced [paʁl].
+                <em lang="fr">Je</em> becomes <em lang="fr">j'</em> before a vowel or a silent h (<em lang="fr">j'aime, j'habite</em>),
+                but not before an aspirated h (<em lang="fr">je hais</em>).
+            </dd>
+
+            <dt>Simple and compound tenses</dt>
+            <dd>
+                Simple tenses are one word (<em lang="fr">je parle, je parlais, je parlerai</em>). Compound tenses combine the
+                auxiliary <em lang="fr">avoir</em> or <em lang="fr">être</em> with the past participle (<em lang="fr">j'ai parlé,
+                je suis allé</em>). Every simple tense has a compound partner: the auxiliary takes that simple tense.
+            </dd>
+
+            <dt><span lang="fr">Avoir</span> or <span lang="fr">être</span>?</dt>
+            <dd>
+                Most verbs use <em lang="fr">avoir</em>: <em lang="fr">j'ai mangé</em>. <em lang="fr">Être</em> is used with a small
+                group of verbs of movement and change of state (<em lang="fr">aller, venir, arriver, partir, entrer, sortir, monter,
+                descendre, naître, mourir, tomber, rester, devenir, retourner</em> and their compounds) and with all reflexive verbs.
+                With <em lang="fr">être</em> the past participle agrees with the subject like an adjective: <em lang="fr">il est allé,
+                elle est allée, ils sont allés, elles sont allées</em>. That is why the tables show <em lang="fr">allé(e)</em> and
+                <em lang="fr">allé(e)s</em>. Some of these verbs take <em lang="fr">avoir</em> when they have a direct object:
+                <em lang="fr">elle est sortie</em> (she went out) but <em lang="fr">elle a sorti le chien</em> (she took the dog out).
+                Their verb pages have a switch.
+            </dd>
+
+            <dt>Spelling changes that are still regular</dt>
+            <dd>
+                In the 1st group, <em lang="fr">-cer</em> and <em lang="fr">-ger</em> keep the soft sound before <em>a</em> and <em>o</em>
+                (<em lang="fr">nous commençons, nous mangeons</em>). Before a silent e the stem changes: <em lang="fr">e</em> and
+                <em lang="fr">é</em> become <em lang="fr">è</em> (<em lang="fr">je lève, je cède, j'achète</em>), many
+                <em lang="fr">-eler</em> and <em lang="fr">-eter</em> verbs double the consonant (<em lang="fr">j'appelle, je jette</em>),
+                and <em lang="fr">-yer</em> verbs change <em>y</em> to <em>i</em> (<em lang="fr">je paie, j'emploie</em>). The future
+                and conditional count as silent-e forms here: <em lang="fr">j'appellerai, j'achèterai</em>.
+            </dd>
+
+            <dt>What the red forms mean</dt>
+            <dd>
+                Conjuger builds the regular form for every slot from the verb's pattern and compares it with the real form. Forms that
+                differ are shown in <span class="irr">red</span>; the spelling changes above don't count. There are patterns for the
+                1st and 2nd groups, for <em lang="fr">-re</em> verbs like <em lang="fr">vendre</em> and for <em lang="fr">-ir</em> verbs
+                like <em lang="fr">partir</em>. The <em lang="fr">-oir</em> verbs are too varied for one pattern, so their forms are
+                not marked. The comparison can also catch mistakes in the source data: a 1st- or 2nd-group verb whose forms are mostly
+                red gets a warning.
+            </dd>
+        </dl>
+    </section>
+
+    @foreach (var mood in Moods)
+    {
+        <section id="@mood.Id" class="guide-section">
+            <h2>@mood.Name <small>@mood.English</small></h2>
+            <p class="mood-intro">@((MarkupString)mood.Intro)</p>
+
+            @foreach (var t in mood.Tenses)
+            {
+                <div id="@t.Id" class="tense-guide @(t.Compound ? "compound" : "")">
+                    <h3><span lang="fr">@t.Name</span> <small>@t.English</small></h3>
+                    <p><strong>Used for:</strong> @((MarkupString)t.Usage)</p>
+                    <p><strong>Formed:</strong> @((MarkupString)t.Formation)</p>
+                    @if (t.Endings is not null)
+                    {
+                        <table class="endings">
+                            <thead>
+                                <tr><th></th><th lang="fr">parler</th><th lang="fr">finir</th><th lang="fr">vendre</th></tr>
+                            </thead>
+                            <tbody>
+                                @for (var p = 0; p < t.Endings.Length; p++)
+                                {
+                                    <tr>
+                                        <th scope="row" lang="fr">@t.Pronouns[p]</th>
+                                        @foreach (var form in t.Endings[p])
+                                        {
+                                            <td lang="fr">@Stem(form)<b>@Ending(form)</b></td>
+                                        }
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    <ul class="examples">
+                        @foreach (var (fr, en) in t.Examples)
+                        {
+                            <li><span lang="fr">@fr</span> <span class="en">@en</span></li>
+                        }
+                    </ul>
+                    @if (Links.TryGetValue(t.Id, out var verbs))
+                    {
+                        <p class="see">See it in: @foreach (var v in verbs) { <a href="verb/@v" lang="fr">@v</a><span class="comma">, </span> }</p>
+                    }
+                </div>
+            }
+        </section>
+    }
+
+    <section id="formes-impersonnelles" class="guide-section">
+        <h2>Infinitive and participles <small lang="fr">formes impersonnelles</small></h2>
+        <p class="mood-intro">These forms don't change for the person.</p>
+
+        <div id="infinitif" class="tense-guide">
+            <h3><span lang="fr">infinitif</span> <small>infinitive</small></h3>
+            <p>
+                <strong>Used for:</strong> the dictionary form; after modal verbs (<em lang="fr">je veux, je peux, je dois</em>), after
+                prepositions (<em lang="fr">pour partir, sans dire</em>), and in instructions (<em lang="fr">ne pas fumer</em>). The
+                <span id="infinitif-passe"><em lang="fr">infinitif passé</em></span> (<em lang="fr">avoir parlé, être parti(e)</em>)
+                is something done before, often after <em lang="fr">après</em>.
+            </p>
+            <ul class="examples">
+                <li><span lang="fr">Je veux apprendre le français.</span> <span class="en">I want to learn French.</span></li>
+                <li><span lang="fr">Après avoir mangé, nous sommes sortis.</span> <span class="en">After eating, we went out.</span></li>
+            </ul>
+        </div>
+
+        <div id="participe-present" class="tense-guide">
+            <h3><span lang="fr">participe présent</span> <small>present participle</small></h3>
+            <p>
+                <strong>Used for:</strong> mostly in writing, for "who/which is doing" or "because": <em lang="fr">une personne
+                parlant français</em>. It is the <em lang="fr">nous</em> stem + <em lang="fr">-ant</em> (<em lang="fr">nous finissons
+                → finissant</em>); only <em lang="fr">avoir (ayant), être (étant)</em> and <em lang="fr">savoir (sachant)</em> are
+                irregular. The <span id="participe-passe-compose"><em lang="fr">participe passé composé</em></span>
+                (<em lang="fr">ayant parlé, étant parti(e)</em>) means "having done".
+            </p>
+            <ul class="examples">
+                <li><span lang="fr">Ne sachant pas quoi dire, il est parti.</span> <span class="en">Not knowing what to say, he left.</span></li>
+                <li><span lang="fr">Ayant fini son travail, elle est rentrée.</span> <span class="en">Having finished her work, she went home.</span></li>
+            </ul>
+        </div>
+
+        <div id="gerondif" class="tense-guide">
+            <h3><span lang="fr">gérondif</span> <small>gerund</small></h3>
+            <p>
+                <strong>Used for:</strong> <em lang="fr">en</em> + present participle: two things at the same time, or how something is
+                done. The subject is always the same as the main verb's.
+            </p>
+            <ul class="examples">
+                <li><span lang="fr">Il chante en travaillant.</span> <span class="en">He sings while he works.</span></li>
+                <li><span lang="fr">C'est en forgeant qu'on devient forgeron.</span> <span class="en">Practice makes perfect. (by forging you become a blacksmith)</span></li>
+            </ul>
+        </div>
+
+        <div id="participe-passe" class="tense-guide">
+            <h3><span lang="fr">participe passé</span> <small>past participle</small></h3>
+            <p>
+                <strong>Used for:</strong> all compound tenses, the passive (<em lang="fr">être</em> + participle), and as an adjective.
+                Regular endings: <em lang="fr">-é, -i, -u</em> (<em lang="fr">parlé, fini, vendu</em>). Many 3rd-group verbs have an
+                irregular one: <em lang="fr">fait, dit, pris, mis, vu, écrit, ouvert</em>. With <em lang="fr">avoir</em> it agrees with
+                a direct object that comes before it: <em lang="fr">la lettre que j'ai écrite</em>.
+            </p>
+            <ul class="examples">
+                <li><span lang="fr">La lettre a été écrite par Anne.</span> <span class="en">The letter was written by Anne.</span></li>
+                <li><span lang="fr">une porte ouverte</span> <span class="en">an open door</span></li>
+            </ul>
+        </div>
+    </section>
+
+    <section id="pronominaux" class="guide-section">
+        <h2>Reflexive verbs <small lang="fr">verbes pronominaux</small></h2>
+        <p>
+            Reflexive verbs are listed with <em lang="fr">se</em> (<em lang="fr">se laver</em> = to wash oneself,
+            <em lang="fr">s'appeler</em> = to be called). They use the pronouns <em lang="fr">me, te, se, nous, vous, se</em>, which
+            become <em lang="fr">m', t', s'</em> before a vowel. The pronoun goes before the verb (<em lang="fr">je me lave, nous nous
+            lavons</em>) except in the positive imperative, where it follows with a hyphen (<em lang="fr">lave-toi! lavons-nous!</em>).
+            Compound tenses always use <em lang="fr">être</em>: <em lang="fr">je me suis lavé(e)</em>.
+        </p>
+        <p class="see">See it in: <a href="verb/se%20laver" lang="fr">se laver</a>, <a href="verb/s'appeler" lang="fr">s'appeler</a>, <a href="verb/se%20souvenir" lang="fr">se souvenir</a></p>
+    </section>
+</article>
+
+@code {
+    private sealed record GuideTense(
+        string Id, string Name, string English, bool Compound, string Usage, string Formation,
+        string[] Pronouns, string[][]? Endings, (string Fr, string En)[] Examples);
+
+    private sealed record GuideMood(string Id, string Name, string English, string Intro, GuideTense[] Tenses);
+
+    private static readonly string[] Je = ["je", "tu", "il/elle", "nous", "vous", "ils/elles"];
+    private static readonly string[] QueJe = ["que je", "que tu", "qu'il/elle", "que nous", "que vous", "qu'ils/elles"];
+    private static readonly string[] Imp = ["(tu)", "(nous)", "(vous)"];
+
+    // "parl|e" = stem + ending; the ending is shown in bold.
+    private static string Stem(string f) => f.Split('|')[0];
+    private static string Ending(string f) => f.Contains('|') ? f.Split('|')[1] : "";
+
+    private static string[][] Rows(string[] er, string[] ir, string[] re) =>
+        er.Select((_, i) => new[] { "parl|" + er[i], "fin|" + ir[i], "vend|" + re[i] }).ToArray();
+
+    private const string Aux = "<em lang=\"fr\">avoir</em>/<em lang=\"fr\">être</em>";
+    private const string CompoundNote = "Every compound tense uses the same pattern: the auxiliary in the matching simple tense plus the past participle.";
+
+    private static readonly GuideMood[] Moods =
+    [
+        new("indicatif", "Indicatif", "indicative",
+            "The mood of facts: what happens, happened or will happen. Most of what you say and read is in the indicative.",
+        [
+            new("indicatif-present", "présent", "present", false,
+                "what is happening now (French has no separate \"I am doing\"), habits and general truths, and often the near future. With <em lang=\"fr\">depuis</em> it says how long something has been going on.",
+                "stem + present endings.",
+                Je, Rows(["e", "es", "e", "ons", "ez", "ent"], ["is", "is", "it", "issons", "issez", "issent"], ["s", "s", "", "ons", "ez", "ent"]),
+                [("Je parle français.", "I speak French. / I am speaking French."),
+                 ("Tous les matins, je prends un café.", "Every morning I have a coffee."),
+                 ("Demain, je pars pour Paris.", "I'm leaving for Paris tomorrow."),
+                 ("J'apprends le français depuis deux ans.", "I have been learning French for two years.")]),
+            new("indicatif-passe-compose", "passé composé", "perfect", true,
+                "a completed action in the past. It is the everyday past tense of spoken French, and covers both English \"I ate\" and \"I have eaten\".",
+                $"present of {Aux} + past participle. {CompoundNote}",
+                Je, null,
+                [("J'ai mangé une crêpe.", "I ate / have eaten a crêpe."),
+                 ("Hier, nous sommes allés à la plage.", "Yesterday we went to the beach."),
+                 ("Je n'ai jamais vu Venise.", "I have never seen Venice.")]),
+            new("indicatif-imparfait", "imparfait", "imperfect", false,
+                "the past seen from the inside: what used to happen, what was going on, and descriptions of how things were. It sets the scene; the <em lang=\"fr\">passé composé</em> tells what happened in it.",
+                "the <em lang=\"fr\">nous</em> form of the present without <em lang=\"fr\">-ons</em> (<em lang=\"fr\">nous finissons → finiss-</em>) + <em lang=\"fr\">-ais, -ais, -ait, -ions, -iez, -aient</em>. That rule works for every verb but <em lang=\"fr\">être</em> (<em lang=\"fr\">j'étais</em>).",
+                Je, Rows(["ais", "ais", "ait", "ions", "iez", "aient"], ["issais", "issais", "issait", "issions", "issiez", "issaient"], ["ais", "ais", "ait", "ions", "iez", "aient"]),
+                [("Quand j'étais petit, je jouais au foot.", "When I was little, I used to play football."),
+                 ("Il pleuvait et il faisait froid.", "It was raining and it was cold."),
+                 ("Je cuisinais quand Marc est arrivé.", "I was cooking when Marc arrived.")]),
+            new("indicatif-plus-que-parfait", "plus-que-parfait", "pluperfect", true,
+                "something that had already happened before another past event (English \"had done\"), and the \"if\" part of hypotheses about the past.",
+                $"imperfect of {Aux} + past participle.",
+                Je, null,
+                [("Quand je suis arrivé, le train était déjà parti.", "When I arrived, the train had already left."),
+                 ("Si j'avais su, je serais venu.", "If I had known, I would have come.")]),
+            new("indicatif-passe-simple", "passé simple", "past historic", false,
+                "completed events in written narrative: novels, fairy tales, history and news reports. It is not used in speech, where the <em lang=\"fr\">passé composé</em> takes its place, but you need to recognize it to read French, mostly in the third person.",
+                "stem + <em lang=\"fr\">-ai</em> endings for the 1st group, <em lang=\"fr\">-is</em> endings for the 2nd and most of the 3rd, <em lang=\"fr\">-us</em> endings for many 3rd-group verbs (<em lang=\"fr\">je voulus, je pus, je bus</em>).",
+                Je, Rows(["ai", "as", "a", "âmes", "âtes", "èrent"], ["is", "is", "it", "îmes", "îtes", "irent"], ["is", "is", "it", "îmes", "îtes", "irent"]),
+                [("Victor Hugo naquit en 1802.", "Victor Hugo was born in 1802."),
+                 ("Le prince épousa la princesse.", "The prince married the princess.")]),
+            new("indicatif-passe-anterieur", "passé antérieur", "past anterior", true,
+                "only in literary writing: something that happened just before another event in the <em lang=\"fr\">passé simple</em>, after <em lang=\"fr\">quand, lorsque, dès que, après que</em>.",
+                $"past historic of {Aux} + past participle.",
+                Je, null,
+                [("Quand il eut fini son dîner, il sortit.", "When he had finished his dinner, he went out.")]),
+            new("indicatif-futur-simple", "futur simple", "future", false,
+                "the future, promises and predictions. In speech the near future with <em lang=\"fr\">aller</em> + infinitive is just as common (<em lang=\"fr\">je vais partir</em>).",
+                "the infinitive + <em lang=\"fr\">-ai, -as, -a, -ons, -ez, -ont</em> (the present of <em lang=\"fr\">avoir</em>); <em lang=\"fr\">-re</em> verbs drop the final <em>e</em> (<em lang=\"fr\">vendre → vendrai</em>). Irregular verbs have their own stem (<em lang=\"fr\">j'irai, j'aurai, je serai, je ferai, je viendrai, je pourrai</em>).",
+                Je, Rows(["erai", "eras", "era", "erons", "erez", "eront"], ["irai", "iras", "ira", "irons", "irez", "iront"], ["rai", "ras", "ra", "rons", "rez", "ront"]),
+                [("Demain, il pleuvra.", "It will rain tomorrow."),
+                 ("L'année prochaine, j'irai en France.", "Next year I'll go to France."),
+                 ("Quand tu seras grand, tu comprendras.", "When you're older, you'll understand.")]),
+            new("indicatif-futur-anterieur", "futur antérieur", "future perfect", true,
+                "something that will be finished before a moment in the future, and guesses about the past.",
+                $"future of {Aux} + past participle.",
+                Je, null,
+                [("Quand tu auras fini, nous sortirons.", "When you have finished, we'll go out."),
+                 ("Il aura raté son train.", "He has probably missed his train.")]),
+        ]),
+        new("subjonctif", "Subjonctif", "subjunctive",
+            "The mood of the subjective: wishes, necessity, feelings and doubt. It appears after <em lang=\"fr\">que</em> when the main clause expresses one of these (<em lang=\"fr\">je veux que, il faut que, je suis content que, je doute que</em>), and after conjunctions such as <em lang=\"fr\">bien que, pour que, avant que, à moins que</em>. Unlike Italian or Spanish, French uses the indicative after <em lang=\"fr\">je pense que</em> and <em lang=\"fr\">je crois que</em>. The tables show it with <em lang=\"fr\">que</em> for that reason.",
+        [
+            new("subjonctif-present", "présent", "present", false,
+                "the present or future in a clause that needs the subjunctive.",
+                "the stem of the <em lang=\"fr\">ils</em> form of the present (<em lang=\"fr\">ils finissent → finiss-</em>) + <em lang=\"fr\">-e, -es, -e, -ions, -iez, -ent</em>. <em lang=\"fr\">Nous</em> and <em lang=\"fr\">vous</em> look like the imperfect.",
+                QueJe, Rows(["e", "es", "e", "ions", "iez", "ent"], ["isse", "isses", "isse", "issions", "issiez", "issent"], ["e", "es", "e", "ions", "iez", "ent"]),
+                [("Il faut que tu partes.", "You have to leave."),
+                 ("Je veux que vous soyez heureux.", "I want you to be happy."),
+                 ("Bien qu'il pleuve, nous sortons.", "Although it's raining, we're going out.")]),
+            new("subjonctif-passe", "passé", "perfect", true,
+                "a past or completed action in a clause that needs the subjunctive.",
+                $"present subjunctive of {Aux} + past participle.",
+                QueJe, null,
+                [("Je suis content que vous soyez venus.", "I'm glad you came."),
+                 ("Il faut que tu aies fini avant midi.", "You need to have finished before noon.")]),
+            new("subjonctif-imparfait", "imparfait", "imperfect", false,
+                "only in formal and literary writing, after a main verb in the past. In speech and everyday writing the present subjunctive is used instead (<em lang=\"fr\">il fallait que tu partes</em>). You will mostly meet the third person singular: <em lang=\"fr\">qu'il fût, qu'il eût</em>.",
+                "the stem of the past historic + <em lang=\"fr\">-sse, -sses, -t, -ssions, -ssiez, -ssent</em>, with a circumflex in the third person singular (<em lang=\"fr\">qu'il parlât, qu'il finît</em>).",
+                QueJe, Rows(["asse", "asses", "ât", "assions", "assiez", "assent"], ["isse", "isses", "ît", "issions", "issiez", "issent"], ["isse", "isses", "ît", "issions", "issiez", "issent"]),
+                [("Il fallait qu'il partît.", "He had to leave. (literary)"),
+                 ("Bien qu'elle fût malade, elle vint.", "Although she was ill, she came. (literary)")]),
+            new("subjonctif-plus-que-parfait", "plus-que-parfait", "pluperfect", true,
+                "literary only: an earlier past in a clause that needs the subjunctive. It also replaces the past conditional in elevated style (<em lang=\"fr\">j'eusse aimé</em> = I would have liked).",
+                $"imperfect subjunctive of {Aux} + past participle.",
+                QueJe, null,
+                [("Je craignais qu'il ne fût parti.", "I feared he had left. (literary)")]),
+        ]),
+        new("conditionnel", "Conditionnel", "conditional",
+            "The mood of \"would\": polite requests, wishes, advice, unconfirmed news, and the consequence in hypothetical sentences.",
+        [
+            new("conditionnel-present", "présent", "present", false,
+                "polite requests and wishes, advice, and what would happen if a condition were true. The condition itself is in the <em lang=\"fr\">imparfait</em>, never the conditional: <em lang=\"fr\">si j'avais le temps, je voyagerais</em>.",
+                "the same stem as the future + the imperfect endings (<em lang=\"fr\">je parlerai → je parlerais</em>, <em lang=\"fr\">j'irai → j'irais</em>).",
+                Je, Rows(["erais", "erais", "erait", "erions", "eriez", "eraient"], ["irais", "irais", "irait", "irions", "iriez", "iraient"], ["rais", "rais", "rait", "rions", "riez", "raient"]),
+                [("Je voudrais un café, s'il vous plaît.", "I would like a coffee, please."),
+                 ("Pourriez-vous m'aider ?", "Could you help me?"),
+                 ("À ta place, je ne le ferais pas.", "If I were you, I wouldn't do it.")]),
+            new("conditionnel-passe", "passé", "perfect", true,
+                "what would have happened, regrets and missed chances, and news that isn't confirmed.",
+                $"conditional of {Aux} + past participle.",
+                Je, null,
+                [("Je serais venu avec plaisir.", "I would gladly have come."),
+                 ("Tu aurais dû me le dire.", "You should have told me."),
+                 ("L'incendie aurait fait trois victimes.", "The fire reportedly claimed three victims.")]),
+        ]),
+        new("imperatif", "Impératif", "imperative",
+            "The mood of commands, instructions and invitations. It has only three persons and no subject pronoun.",
+        [
+            new("imperatif-present", "présent", "present", false,
+                "telling someone to do something. The negative puts <em lang=\"fr\">ne … pas</em> around the verb (<em lang=\"fr\">ne parle pas !</em>). Object pronouns follow the positive imperative with a hyphen (<em lang=\"fr\">dis-moi, lève-toi</em>) and come before the negative one (<em lang=\"fr\">ne me dis pas</em>).",
+                "the <em lang=\"fr\">tu, nous, vous</em> forms of the present, without the pronoun. 1st-group verbs drop the <em>s</em> of the <em lang=\"fr\">tu</em> form (<em lang=\"fr\">tu parles → parle !</em>), except before <em lang=\"fr\">y</em> and <em lang=\"fr\">en</em> (<em lang=\"fr\">vas-y, parles-en</em>). <em lang=\"fr\">Être, avoir, savoir</em> and <em lang=\"fr\">vouloir</em> borrow from the subjunctive (<em lang=\"fr\">sois, aie, sache, veuillez</em>).",
+                Imp, Rows(["e", "ons", "ez"], ["is", "issons", "issez"], ["s", "ons", "ez"]),
+                [("Parle plus lentement, s'il te plaît !", "Speak more slowly, please!"),
+                 ("Venez ici !", "Come here!"),
+                 ("Ne touche pas !", "Don't touch!"),
+                 ("Allons-y !", "Let's go!")]),
+            new("imperatif-passe", "passé", "perfect", true,
+                "rare: something that must be done before a given moment.",
+                $"imperative of {Aux} + past participle.",
+                Imp, null,
+                [("Aie fini tes devoirs avant le dîner.", "Have your homework finished before dinner.")]),
+        ]),
+    ];
+
+    private static readonly Dictionary<string, string[]> Links = new()
+    {
+        ["indicatif-present"] = ["parler", "finir", "aller"],
+        ["indicatif-passe-compose"] = ["manger", "aller", "sortir"],
+        ["indicatif-imparfait"] = ["être", "faire"],
+        ["indicatif-passe-simple"] = ["naître", "prendre", "vouloir"],
+        ["indicatif-futur-simple"] = ["appeler", "aller", "venir"],
+        ["subjonctif-present"] = ["être", "faire", "aller"],
+        ["subjonctif-imparfait"] = ["avoir", "être"],
+        ["conditionnel-present"] = ["vouloir", "pouvoir"],
+        ["imperatif-present"] = ["dire", "aller", "se réveiller"],
+    };
+
+    // Blazor doesn't scroll to a #fragment when navigating, so do it on arrival and on in-page links.
+    protected override void OnInitialized() => Nav.LocationChanged += OnLocationChanged;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender) await ScrollToFragment(Nav.Uri);
+    }
+
+    private async void OnLocationChanged(object? sender, LocationChangedEventArgs e) => await ScrollToFragment(e.Location);
+
+    private async Task ScrollToFragment(string uri)
+    {
+        var fragment = new Uri(uri).Fragment.TrimStart('#');
+        try
+        {
+            if (fragment.Length > 0) await JS.InvokeVoidAsync("conjuger.scrollToId", fragment);
+        }
+        catch (JSException) { }
+    }
+
+    public void Dispose() => Nav.LocationChanged -= OnLocationChanged;
+}

@@ -1,0 +1,51 @@
+@page "/"
+@inject VerbDatabase Db
+@inject NavigationManager Nav
+
+<PageTitle>Conjuger · French verb conjugations</PageTitle>
+
+<section class="hero">
+    <h1>French verb conjugations</h1>
+    <p class="lede">
+        @Db.VerbCount.ToString("N0") verbs with every simple and compound tense, and irregular forms highlighted.
+        Search by infinitive, or by any form, like <em lang="fr">vais</em>, <em lang="fr">fut</em> or <em lang="fr">puisse</em>.
+    </p>
+    <SearchBox />
+    <div class="hero-links">
+        <button class="link-button" @onclick="Random">Random verb →</button>
+        <a href="guide">What do all the tenses mean? →</a>
+    </div>
+</section>
+
+<section class="quick">
+    <h2>Common verbs</h2>
+    <div class="chips" lang="fr">
+        @foreach (var v in Common)
+        {
+            <a class="chip" href="verb/@v">@v</a>
+        }
+    </div>
+    <h2>One of each pattern</h2>
+    <div class="chips">
+        <a class="chip" href="verb/parler"><span lang="fr">parler</span> <small>1st group</small></a>
+        <a class="chip" href="verb/finir"><span lang="fr">finir</span> <small>2nd group</small></a>
+        <a class="chip" href="verb/vendre"><span lang="fr">vendre</span> <small>-re</small></a>
+        <a class="chip" href="verb/partir"><span lang="fr">partir</span> <small>-ir, 3rd group</small></a>
+        <a class="chip" href="verb/manger"><span lang="fr">manger</span> <small>-ger</small></a>
+        <a class="chip" href="verb/appeler"><span lang="fr">appeler</span> <small>-eler</small></a>
+        <a class="chip" href="verb/se%20laver"><span lang="fr">se laver</span> <small>reflexive</small></a>
+    </div>
+</section>
+
+@code {
+    private static readonly string[] Common =
+    [
+        "être", "avoir", "faire", "aller", "venir", "dire", "pouvoir", "vouloir", "devoir", "savoir",
+        "voir", "prendre", "mettre", "donner", "partir", "sortir", "tenir", "croire", "connaître", "vivre",
+    ];
+
+    private void Random()
+    {
+        if (Db.RandomInfinitive() is { } v) Nav.NavigateTo("verb/" + Uri.EscapeDataString(v));
+    }
+}
